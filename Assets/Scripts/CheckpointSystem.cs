@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -28,7 +29,7 @@ public class CheckpointSystem : MonoBehaviour
         return positions;
     }
 
-    void Start()
+    void Awake()
     {
         checkpointPositions = ParseFile();
         SpawnCheckpoints();
@@ -44,6 +45,11 @@ public class CheckpointSystem : MonoBehaviour
         }
     }
 
+    public Vector3 GetCheckpointPosition(int index)
+    {
+        return checkpointPositions[index];
+    }
+
     public Vector3 GetCurrentCheckpointPosition()
     {
         return checkpointPositions[currentCheckpoint];
@@ -51,14 +57,24 @@ public class CheckpointSystem : MonoBehaviour
 
     public void ReachCheckpoint(int index)
     {
+        if (Time.time < 0.5f) return;
+
         if (index == currentCheckpoint)
         {
-            checkpoints[currentCheckpoint].SetActive(false);
+            StartCoroutine(CheckpointReachedEffect(currentCheckpoint));
             currentCheckpoint++;
             if (currentCheckpoint >= checkpointPositions.Count)
             {
-                Debug.Log("Training Complete!");
+                UnityEngine.Debug.Log("Training Complete!");
             }
         }
+    }
+
+    IEnumerator CheckpointReachedEffect(int index)
+    {
+        Renderer rend = checkpoints[index].GetComponent<Renderer>();
+        rend.material.SetColor("_BaseColor", Color.green);
+        yield return new WaitForSeconds(0.5f);
+        checkpoints[index].SetActive(false);
     }
 }
