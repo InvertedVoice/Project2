@@ -24,6 +24,8 @@ public class GameManager : MonoBehaviour
         Vector3 startPos = checkpointSystem.GetCheckpointPosition(0);
         Vector3 nextPos = checkpointSystem.GetCheckpointPosition(1);
 
+        startPos.z += 50; 
+
         drone.position = startPos;
         drone.rotation = Quaternion.LookRotation(nextPos - startPos);
         drone.eulerAngles = new Vector3(0, drone.eulerAngles.y, 0); // zero pitch and roll
