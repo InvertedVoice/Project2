@@ -3,47 +3,101 @@ using UnityEngine;
 public class DroneController : MonoBehaviour
 {
     [Header("Hand Tracking")]
-    public Transform leftWrist;
-    public Transform rightWrist;
+    public Transform leftHand;
+    public Transform rightHand;
 
-    [Header("Flight Settings")]
-    public float forwardSpeed = 5f;
-    public float verticalSpeed = 3f;
-    public float turnSpeed = 45f;
-    public float tiltThreshold = 15f; // degrees of tilt before movement starts
+    [Header("Movement")]
+    [SerializeField] private float moveSpeed = 5f;
+    [SerializeField] private float turnSpeed = 90f;
+    [SerializeField] private float gestureThreshold = 0.45f; 
+
+    private float forwardInput;
+    private float verticalInput;
+    private float turnInput;
+
+    private Rigidbody rb; 
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+    }
 
     void Update()
+    { 
+        Debug.DrawRay(leftHand.position, leftHand.forward * 2f, Color.blue);
+        Debug.DrawRay(leftHand.position, leftHand.up * 2f, Color.green);
+        Debug.DrawRay(leftHand.position, leftHand.right * 2f, Color.red);
+
+        UnityEngine.Debug.Log("Left hand pos: " + leftHand.position);
+
+        if (leftHand == null)
+        {
+            Debug.Log("LEFT HAND IS NULL");
+            return;
+        }
+
+        Vector3 leftDir = leftHand.forward;
+
+        float forwardAmount = Vector3.Dot(leftDir, transform.forward);
+        float verticalAmount = Vector3.Dot(leftDir, Vector3.up);
+
+        initializeForwardInput(forwardAmount); 
+        initializeVerticalInput(verticalAmount);
+        initializeTurnInput();
+
+        ApplyMovement(forwardInput,turnInput,verticalInput);
+    }
+
+    private void initializeForwardInput(float forwardAmount)
     {
-        if (leftWrist == null || rightWrist == null) return;
+        forwardInput = 0f; 
 
-        // get left wrist rotation angles
-        float leftPitch = leftWrist.localEulerAngles.x; // forward/backward tilt
-        float leftRoll = leftWrist.localEulerAngles.z;  // left/right tilt
+        if (forwardAmount > gestureThreshold)
+            forwardInput = -1f;   // point forward/up depending on your axis
+        else if (forwardAmount < -gestureThreshold)
+            forwardInput = 1f;
+    }
 
-        // normalize angles from 0-360 to -180 to 180
-        if (leftPitch > 180) leftPitch -= 360;
-        if (leftRoll > 180) leftRoll -= 360;
+    private void initializeVerticalInput(float verticalAmount)
+    {
+        verticalInput = 0f; 
 
-        // get right wrist rotation
-        float rightPitch = rightWrist.localEulerAngles.x; // up/down
-        if (rightPitch > 180) rightPitch -= 360;
+        if (verticalAmount > gestureThreshold)
+            verticalInput = -1f;
+        else if (verticalAmount < -gestureThreshold)
+            verticalInput = 1f;
+    }
 
-        // apply threshold
-        float forwardInput = Mathf.Abs(leftPitch) > tiltThreshold ? leftPitch : 0;
-        float turnInput = Mathf.Abs(leftRoll) > tiltThreshold ? leftRoll : 0;
-        float verticalInput = Mathf.Abs(rightPitch) > tiltThreshold ? rightPitch : 0;
+    private float initializeYaw()
+    {
+        float yaw = rightHand.localEulerAngles.y;
+        if (yaw > 180f)
+            yaw -= 360f;
 
-        // normalize by dividing by 90 to get -1 to 1 range
-        forwardInput /= 90f;
-        turnInput /= 90f;
-        verticalInput /= 90f;
+        return yaw;
+    }
 
-        // apply movement
-        Vector3 movement = Vector3.zero;
-        movement += transform.forward * -forwardInput * forwardSpeed;
-        movement += Vector3.up * -verticalInput * verticalSpeed;
+    private void initializeTurnInput()
+    {
+        turnInput = initializeYaw() / 45f;
+        turnInput = Mathf.Clamp(turnInput, -1f, 1f); 
+    }
 
-        transform.position += movement * Time.deltaTime;
-        transform.Rotate(0, turnInput * turnSpeed * Time.deltaTime, 0);
+    private void ApplyMovement(float forwardInput, float turnInput, float verticalInput)
+    {
+       Vector3 movement = Vector3.zero;
+
+        movement += transform.forward * -forwardInput * moveSpeed;
+        movement += Vector3.up * -verticalInput * moveSpeed;
+
+        rb.MovePosition(rb.position + movement * Time.fixedDeltaTime);
+
+        Quaternion turnRotation = Quaternion.Euler(
+            0,
+            turnInput * turnSpeed * Time.fixedDeltaTime,
+            0
+        );
+
+        rb.MoveRotation(rb.rotation * turnRotation); 
     }
 }
