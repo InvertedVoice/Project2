@@ -7,7 +7,7 @@ public class DroneController : MonoBehaviour
     public Transform rightHand;
 
     [Header("Movement")]
-    [SerializeField] private float moveSpeed = 5f;
+    [SerializeField] private float moveSpeed = 10000f;
     [SerializeField] private float turnSpeed = 90f;
     [SerializeField] private float gestureThreshold = 0.45f; 
 
@@ -24,12 +24,6 @@ public class DroneController : MonoBehaviour
 
     void Update()
     { 
-        Debug.DrawRay(leftHand.position, leftHand.forward * 2f, Color.blue);
-        Debug.DrawRay(leftHand.position, leftHand.up * 2f, Color.green);
-        Debug.DrawRay(leftHand.position, leftHand.right * 2f, Color.red);
-
-        UnityEngine.Debug.Log("Left hand pos: " + leftHand.position);
-
         if (leftHand == null)
         {
             Debug.Log("LEFT HAND IS NULL");
