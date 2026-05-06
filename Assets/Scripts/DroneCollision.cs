@@ -35,7 +35,7 @@ public class DroneCollision : MonoBehaviour
         {
             return;
         }
-        
+
         started = true; 
 
         // checkpoint detection

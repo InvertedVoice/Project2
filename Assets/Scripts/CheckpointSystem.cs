@@ -42,7 +42,9 @@ public class CheckpointSystem : MonoBehaviour
             GameObject cp = Instantiate(checkpointPrefab, checkpointPositions[i], Quaternion.identity);
             cp.name = "Checkpoint_" + i;
             checkpoints.Add(cp);
-        }
+        }  
+
+        UpdateCheckpointColors();
     }
 
     public Vector3 GetCheckpointPosition(int index)
@@ -75,6 +77,24 @@ public class CheckpointSystem : MonoBehaviour
         Renderer rend = checkpoints[index].GetComponent<Renderer>();
         rend.material.SetColor("_BaseColor", Color.green);
         yield return new WaitForSeconds(0.5f);
-        checkpoints[index].SetActive(false);
+        checkpoints[index].SetActive(false); 
+        UpdateCheckpointColors();
+    }
+
+    public void UpdateCheckpointColors()
+    {
+        for (int i = 0; i < checkpoints.Count; i++)
+        {
+            Renderer rend = checkpoints[i].GetComponent<Renderer>();
+
+            if (i == currentCheckpoint)
+            {
+                rend.material.SetColor("_BaseColor", Color.blue);
+            }
+            else
+            {
+                rend.material.SetColor("_BaseColor", Color.red);
+            }
+        }
     }
 }
