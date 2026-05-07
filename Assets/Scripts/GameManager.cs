@@ -73,6 +73,7 @@ public class GameManager : MonoBehaviour
     public void StopRace()
     {
         raceActive = false;
+        drone.GetComponent<DroneController>().enabled = false;
         stopwatchText.text = "FINISHED: " + stopwatchText.text;
     }
 
